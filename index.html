@@ -1,5 +1,3 @@
-
-
 <!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
@@ -7,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pi Places</title>
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <script src="https://sdk.minepi.com/pi-sdk.js"></script>
   <style>
     :root {
       --bg: #f5f3fa;
@@ -102,7 +101,7 @@
     .cat-btn.active { background: var(--primary); color: #fff; }
     .grid {
       max-width: 900px;
-      margin: 0 auto 28px;
+      margin: 0 auto 24px;
       padding: 0 14px;
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -146,6 +145,32 @@
     .fav-btn.saved { background: #fff0c2; color: #593b00; }
     .pay-btn { background: var(--primary); color: #fff; padding: 7px 12px; }
     .open-btn { background: #efe9f7; color: var(--primary); padding: 7px 11px; }
+    footer {
+      max-width: 900px;
+      margin: 0 auto 28px;
+      padding: 14px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.86rem;
+      color: var(--muted);
+    }
+    .legal-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .legal-btn {
+      background: #f1edf8;
+      color: var(--primary-dark);
+      padding: 7px 12px;
+      font-size: 0.84rem;
+    }
     .modal-bg {
       position: fixed;
       inset: 0;
@@ -160,7 +185,7 @@
       background: #fff;
       color: var(--text);
       width: 100%;
-      max-width: 500px;
+      max-width: 520px;
       border-radius: 16px;
       padding: 16px;
       max-height: 88vh;
@@ -181,6 +206,16 @@
       border-bottom: 1px solid var(--border);
       gap: 10px;
     }
+    .legal-body {
+      line-height: 1.7;
+      font-size: 0.92rem;
+      color: var(--text);
+      margin-top: 10px;
+    }
+    .legal-body ul {
+      padding-inline-start: 20px;
+      margin: 8px 0;
+    }
     .ic { width: 16px; height: 16px; flex: 0 0 16px; display: inline-block; }
   </style>
 </head>
@@ -200,7 +235,7 @@
         <svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M12 12a5 5 0 1 0-5-5 5 5 0 0 0 5 5Zm0 2c-4.42 0-8 2.24-8 5v1h16v-1c0-2.76-3.58-5-8-5Z"/></svg>
         <span id="loginText">دخول بحساب Pi</span>
       </button>
-      <button class="btn-demo" onclick="demoPay('Pi Places Demo', 0.01)">
+      <button class="btn-demo" onclick="piPay('Pi Places Demo', 0.01)">
         <svg class="ic" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2Zm1 15h-2v-2h2Zm0-4h-2V7h2Z"/></svg>
         <span id="demoText">تجربة دفع 0.01 Pi</span>
       </button>
@@ -225,6 +260,14 @@
 
   <section class="grid" id="placesGrid"></section>
 
+  <footer>
+    <span id="footerCopy">Pi Places • دليل المتاجر الداعمة لعملة Pi</span>
+    <div class="legal-links">
+      <button class="legal-btn" id="privacyBtn" onclick="openLegal('privacy')">سياسة الخصوصية</button>
+      <button class="legal-btn" id="termsBtn" onclick="openLegal('terms')">شروط الاستخدام</button>
+    </div>
+  </footer>
+
   <div class="modal-bg" id="placeModal" onclick="if(event.target===this) closeModal()">
     <div class="modal-box">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
@@ -234,6 +277,16 @@
       <p id="modalLoc" class="loc" style="margin:6px 0 6px;"></p>
       <div id="mapBox"></div>
       <div id="modalProducts"></div>
+    </div>
+  </div>
+
+  <div class="modal-bg" id="legalModal" onclick="if(event.target===this) closeLegal()">
+    <div class="modal-box">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <h3 id="legalTitle" style="margin:0;"></h3>
+        <button onclick="closeLegal()" id="legalCloseBtn" style="background:#eee;color:#222;padding:6px 10px;">إغلاق</button>
+      </div>
+      <div id="legalContent" class="legal-body"></div>
     </div>
   </div>
 
@@ -289,8 +342,32 @@
         details: "المنتجات والخريطة",
         pay: "دفع Pi",
         close: "إغلاق",
-        demoMsg: "وضع تجريبي: تم محاكاة دفع {amount} Pi لـ {name} بدون فتح المحفظة.",
-        loginMsg: "تم تسجيل الدخول التجريبي بحساب Pi داخل التطبيق."
+        footerCopy: "Pi Places • دليل المتاجر الداعمة لعملة Pi",
+        privacyBtn: "سياسة الخصوصية",
+        termsBtn: "شروط الاستخدام",
+        needBrowser: "يرجى فتح الموقع داخل Pi Browser للاتصال الحقيقي بحساب Pi.",
+        loginSuccess: "تم تسجيل الدخول بنجاح بحساب Pi.",
+        loginError: "تعذر تسجيل الدخول عبر Pi SDK. تأكد من فتح الصفحة داخل Pi Browser.",
+        payCreated: "تم إنشاء طلب الدفع ({amount} Pi) لـ {name}.",
+        payError: "تعذر إتمام عملية الدفع عبر Pi SDK.",
+        privacyTitle: "سياسة الخصوصية — Pi Places",
+        privacyHtml: `
+          <p>يحترم تطبيق <strong>Pi Places</strong> خصوصية المستخدمين ويعمل وفق إرشادات منصة Pi Network:</p>
+          <ul>
+            <li><strong>بيانات الحساب:</strong> عند تسجيل الدخول عبر Pi SDK، نطلب فقط الصلاحيات اللازمة مثل اسم المستخدم (<code>username</code>) والمدفوعات (<code>payments</code>) لعرض حالتك وإتمام المعاملات.</li>
+            <li><strong>التخزين المحلي:</strong> يتم حفظ قائمة المتاجر المفضلة ولغة العرض محلياً على جهازك (<code>localStorage</code>) لتحسين تجربتك.</li>
+            <li><strong>عدم بيع البيانات:</strong> لا نقوم ببيع أو تأجير بيانات المستخدمين لأي أطراف خارجية غير مرتبطة بتشغيل الخدمة.</li>
+          </ul>
+        `,
+        termsTitle: "شروط الاستخدام والإرشادات — Pi Places",
+        termsHtml: `
+          <p>باستخدامك لتطبيق <strong>Pi Places</strong>، فإنك توافق على الشروط والإرشادات التالية:</p>
+          <ul>
+            <li><strong>الوضع التجريبي:</strong> يعمل التطبيق حالياً على شبكة الاختبار (Testnet) لأغراض العرض والتجربة والتحقق من التكامل.</li>
+            <li><strong>المدفوعات:</strong> تتم عمليات الدفع عبر محفظة Pi الرسمية داخل Pi Browser، ويُرجى مراجعة تفاصيل الطلب والمبلغ قبل التأكيد.</li>
+            <li><strong>الاستخدام المسؤول:</strong> يُحظر إساءة استخدام التطبيق أو محاولة تعطيله أو نشر معلومات مضللة عن المتاجر والخدمات.</li>
+          </ul>
+        `
       },
       en: {
         title: "Pi Places",
@@ -310,8 +387,32 @@
         details: "Menu & Map",
         pay: "Pay Pi",
         close: "Close",
-        demoMsg: "Demo mode: Simulated {amount} Pi payment for {name} without opening Wallet.",
-        loginMsg: "Demo Pi sign-in activated inside the app."
+        footerCopy: "Pi Places • Directory of stores accepting Pi",
+        privacyBtn: "Privacy Policy",
+        termsBtn: "Terms of Service",
+        needBrowser: "Please open this site inside Pi Browser to connect with your Pi account.",
+        loginSuccess: "Signed in with Pi successfully.",
+        loginError: "Pi sign-in failed. Make sure you are inside Pi Browser.",
+        payCreated: "Payment request created ({amount} Pi) for {name}.",
+        payError: "Could not complete Pi payment.",
+        privacyTitle: "Privacy Policy — Pi Places",
+        privacyHtml: `
+          <p><strong>Pi Places</strong> respects user privacy and follows Pi Network guidelines:</p>
+          <ul>
+            <li><strong>Account Data:</strong> When signing in via Pi SDK, we only request required scopes such as <code>username</code> and <code>payments</code>.</li>
+            <li><strong>Local Storage:</strong> Saved favorites and language preferences are stored locally in your browser (<code>localStorage</code>).</li>
+            <li><strong>No Data Selling:</strong> We do not sell or rent user information to unrelated third parties.</li>
+          </ul>
+        `,
+        termsTitle: "Terms of Service & Guidelines — Pi Places",
+        termsHtml: `
+          <p>By using <strong>Pi Places</strong>, you agree to the following terms and guidelines:</p>
+          <ul>
+            <li><strong>Test Environment:</strong> The app currently runs on Testnet for testing, previewing, and integration verification.</li>
+            <li><strong>Payments:</strong> Payments occur through the official Pi Wallet inside Pi Browser; always review details and amounts before confirming.</li>
+            <li><strong>Acceptable Use:</strong> Misusing the app, attempting disruption, or submitting misleading store details is not permitted.</li>
+          </ul>
+        `
       },
       zh: {
         title: "Pi Places",
@@ -331,16 +432,45 @@
         details: "商品与地图",
         pay: "Pi 支付",
         close: "关闭",
-        demoMsg: "演示模式：已为 {name} 模拟支付 {amount} Pi（未打开钱包）。",
-        loginMsg: "已在应用内激活 Pi 演示登录。"
+        footerCopy: "Pi Places • 支持 Pi 的商家目录",
+        privacyBtn: "隐私政策",
+        termsBtn: "使用条款",
+        needBrowser: "请在 Pi Browser 中打开此页面以连接您的 Pi 账户。",
+        loginSuccess: "Pi 登录成功。",
+        loginError: "Pi 登录失败，请确认当前在 Pi Browser 中打开。",
+        payCreated: "已为 {name} 创建支付请求（{amount} Pi）。",
+        payError: "无法完成 Pi 支付。",
+        privacyTitle: "隐私政策 — Pi Places",
+        privacyHtml: `
+          <p><strong>Pi Places</strong> 重视用户隐私并遵循 Pi Network 规范：</p>
+          <ul>
+            <li><strong>账户信息：</strong> 通过 Pi SDK 登录时，仅申请必要的权限（如 <code>username</code> 和 <code>payments</code>）。</li>
+            <li><strong>本地存储：</strong> 收藏商家和语言设置保存在您的浏览器本地存储（<code>localStorage</code>）中。</li>
+            <li><strong>数据保护：</strong> 不会向无关第三方出售或出租用户信息。</li>
+          </ul>
+        `,
+        termsTitle: "使用条款与指南 — Pi Places",
+        termsHtml: `
+          <p>使用 <strong>Pi Places</strong> 即表示您同意以下条款与指南：</p>
+          <ul>
+            <li><strong>测试环境：</strong> 当前应用运行在测试网络（Testnet），用于演示、测试与集成验证。</li>
+            <li><strong>支付说明：</strong> 支付在 Pi Browser 中通过官方 Pi 钱包完成，确认前请核对商品与金额。</li>
+            <li><strong>合规使用：</strong> 禁止滥用、干扰服务或提供虚假商家信息。</li>
+          </ul>
+        `
       }
     };
 
     let lang = "ar";
     let cat = "all";
     let user = null;
+    let authToken = null;
     let favs = JSON.parse(localStorage.getItem("pi_places_favs") || "[]");
     let mapInstance = null;
+
+    if (window.Pi) {
+      window.Pi.init({ version: "2.0", sandbox: true });
+    }
 
     function showToast(msg) {
       const box = document.getElementById("toastBox");
@@ -363,6 +493,10 @@
       document.getElementById("demoText").textContent = t.demo;
       document.getElementById("searchInput").placeholder = t.search;
       document.getElementById("closeBtn").textContent = t.close;
+      document.getElementById("legalCloseBtn").textContent = t.close;
+      document.getElementById("footerCopy").textContent = t.footerCopy;
+      document.getElementById("privacyBtn").textContent = t.privacyBtn;
+      document.getElementById("termsBtn").textContent = t.termsBtn;
       updateStatus();
       renderCats();
       renderPlaces();
@@ -370,20 +504,76 @@
 
     function updateStatus() {
       const t = i18n[lang];
-      document.getElementById("statusText").textContent = user ? (t.connected + user) : t.disconnected;
+      document.getElementById("statusText").textContent = user ? (t.connected + "@" + user) : t.disconnected;
     }
 
-    function piLogin() {
-      user = "@tamer_pi";
-      updateStatus();
-      showToast(i18n[lang].loginMsg);
+    function onIncompletePaymentFound(payment) {
+      console.log("Incomplete Pi payment found:", payment);
     }
 
-    function demoPay(name, amount) {
+    async function piLogin() {
+      const t = i18n[lang];
+      if (!window.Pi) {
+        showToast(t.needBrowser);
+        return;
+      }
+      try {
+        const scopes = ["username", "payments"];
+        const auth = await window.Pi.authenticate(scopes, onIncompletePaymentFound);
+        user = auth.user && auth.user.username ? auth.user.username : "Pioneer";
+        authToken = auth.accessToken || null;
+        updateStatus();
+        showToast(t.loginSuccess + " (@" + user + ")");
+      } catch (err) {
+        console.error("Pi login error:", err);
+        showToast(t.loginError);
+      }
+    }
+
+    async function piPay(name, amount) {
+      const t = i18n[lang];
       closeModal();
-      const msg = i18n[lang].demoMsg.replace("{amount}", amount).replace("{name}", name);
-      showToast(msg);
-      alert(msg);
+      if (!window.Pi) {
+        showToast(t.needBrowser);
+        return;
+      }
+      try {
+        if (!user) {
+          const scopes = ["username", "payments"];
+          const auth = await window.Pi.authenticate(scopes, onIncompletePaymentFound);
+          user = auth.user && auth.user.username ? auth.user.username : "Pioneer";
+          authToken = auth.accessToken || null;
+          updateStatus();
+        }
+
+        const paymentData = {
+          amount: Number(amount),
+          memo: name,
+          metadata: { item: name, app: "Pi Places" }
+        };
+
+        const callbacks = {
+          onReadyForServerApproval: function(paymentId) {
+            console.log("Ready for server approval:", paymentId);
+          },
+          onReadyForServerCompletion: function(paymentId, txid) {
+            console.log("Ready for server completion:", paymentId, txid);
+            showToast(t.payCreated.replace("{amount}", amount).replace("{name}", name));
+          },
+          onCancel: function(paymentId) {
+            console.log("Payment cancelled:", paymentId);
+          },
+          onError: function(error, payment) {
+            console.error("Payment error:", error, payment);
+            showToast(t.payError);
+          }
+        };
+
+        await window.Pi.createPayment(paymentData, callbacks);
+      } catch (err) {
+        console.error("Pi createPayment error:", err);
+        showToast(t.payError);
+      }
     }
 
     function toggleFav(id) {
@@ -425,7 +615,7 @@
             <strong>${pr.name}</strong><br/>
             <span class="loc">${pr.price} Pi</span>
           </div>
-          <button class="pay-btn" onclick="demoPay('${p.name} - ${pr.name}', ${pr.price})">
+          <button class="pay-btn" onclick="piPay('${p.name} - ${pr.name}', ${pr.price})">
             ${t.pay}
           </button>
         </div>
@@ -450,6 +640,22 @@
 
     function closeModal() {
       document.getElementById("placeModal").style.display = "none";
+    }
+
+    function openLegal(type) {
+      const t = i18n[lang];
+      if (type === "privacy") {
+        document.getElementById("legalTitle").textContent = t.privacyTitle;
+        document.getElementById("legalContent").innerHTML = t.privacyHtml;
+      } else {
+        document.getElementById("legalTitle").textContent = t.termsTitle;
+        document.getElementById("legalContent").innerHTML = t.termsHtml;
+      }
+      document.getElementById("legalModal").style.display = "flex";
+    }
+
+    function closeLegal() {
+      document.getElementById("legalModal").style.display = "none";
     }
 
     function renderPlaces() {
