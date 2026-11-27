@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>سياسة الخصوصية — Pi Places</title>
+  <style>
+    :root {
+      --bg: #f5f3fa;
+      --card: #ffffff;
+      --primary: #5b2c83;
+      --primary-dark: #431d63;
+      --text: #1f1b24;
+      --muted: #665f70;
+      --border: #e4dff0;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.75;
+    }
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+      color: #fff;
+      padding: 20px 16px;
+      text-align: center;
+    }
+    header h1 { margin: 0 0 6px; font-size: 1.55rem; }
+    header p { margin: 0; opacity: 0.9; font-size: 0.92rem; }
+    .container {
+      max-width: 820px;
+      margin: 18px auto 32px;
+      padding: 0 14px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+    }
+    h2 {
+      color: var(--primary-dark);
+      font-size: 1.12rem;
+      margin: 18px 0 6px;
+    }
+    h2:first-child { margin-top: 0; }
+    ul { padding-inline-start: 20px; margin: 6px 0; }
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 22px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+    .btn {
+      display: inline-block;
+      text-decoration: none;
+      background: var(--primary);
+      color: #fff;
+      padding: 9px 16px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .btn-sec {
+      background: #efe9f7;
+      color: var(--primary-dark);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>سياسة الخصوصية — Pi Places</h1>
+    <p>Privacy Policy for Pi Places on Pi Network</p>
+  </header>
+
+  <main class="container">
+    <div class="card">
+      <h2>1. مقدمة</h2>
+      <p>
+        يحترم تطبيق <strong>Pi Places</strong> خصوصية المستخدمين (Pioneers) ويلتزم بالتعامل بشفافية مع أي بيانات تُستخدم لتشغيل الخدمة ضمن بيئة <strong>Pi Network</strong>.
+      </p>
+
+      <h2>2. البيانات التي نستخدمها</h2>
+      <ul>
+        <li><strong>بيانات مصادقة Pi:</strong> عند تسجيل الدخول عبر Pi SDK، نطلب فقط الصلاحيات اللازمة مثل اسم المستخدم (<code>username</code>) والمدفوعات (<code>payments</code>) لتعريف حسابك وإتمام طلبات الدفع.</li>
+        <li><strong>البيانات المحلية على جهازك:</strong> يتم حفظ المتاجر المفضلة وتفضيلات العرض محلياً في متصفحك عبر <code>localStorage</code>.</li>
+      </ul>
+
+      <h2>3. مشاركة البيانات وحمايتها</h2>
+      <ul>
+        <li>لا نقوم ببيع أو تأجير بيانات المستخدمين لأي أطراف خارجية غير مرتبطة بتقديم الخدمة.</li>
+        <li>تتم مصادقة الحسابات والمدفوعات عبر البنية الرسمية لـ Pi SDK داخل Pi Browser.</li>
+      </ul>
+
+      <h2>4. التواصل والدعم</h2>
+      <p>
+        لأي استفسارات تتعلق بالخصوصية أو البيانات، يمكنك التواصل عبر صفحة التطبيق الرسمية أو عبر قنوات المجتمع الخاصة بـ <strong>Pi Places</strong>.
+      </p>
+
+      <div class="actions">
+        <a class="btn" href="index.html">العودة إلى التطبيق</a>
+        <a class="btn btn-sec" href="terms.html">شروط الاستخدام</a>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
