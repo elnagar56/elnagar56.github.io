@@ -1,5 +1,1 @@
-Serve a plain-text file at https://elnagar56.github.io/validation-key.txt whose entire content is:
-
 2420a549295f8e54e743c8ffb8556f3eada0849928c215951b237b7f722cd2318c8354a875ca40ed779276d5628020b2dcd91d653a8a35c3ba31e65af9e3716f
-
-Then redeploy the app so Pi can verify that I own this domain.
